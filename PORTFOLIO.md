@@ -1,7 +1,7 @@
 # Applied AI Engineer: visão geral do portfólio
 
 > Resumo de uma página. Detalhes técnicos, código e testes estão em cada case.
-> Dados da empresa e de clientes foram removidos; o código é sanitizado e os testes usam dados sintéticos ([política](SANITIZATION.md)).
+> Dados da empresa e de clientes foram removidos; o código é sanitizado e os testes usam dados sintéticos.
 
 ## Perfil
 

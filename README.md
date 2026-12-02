@@ -4,7 +4,7 @@
 
 Quatro sistemas que projetei e coloquei em operação numa empresa de engenharia de energia solar (B2B). Eles combinam LLMs (Claude), código determinístico, RPA e integrações com Microsoft 365 e WhatsApp.
 
-> Dados da empresa e de clientes foram removidos. O código aqui é **reescrito e sanitizado** a partir dos sistemas reais, e todos os testes usam **dados sintéticos** ([política](SANITIZATION.md)).
+> Dados da empresa e de clientes foram removidos. O código aqui é **reescrito e sanitizado** a partir dos sistemas reais, e todos os testes usam **dados sintéticos**.
 > **Resumo de uma página:** [PORTFOLIO.md](PORTFOLIO.md)
 
 | Sistema | O que faz | Onde a IA entra | Medido em produção | Neste repo |
