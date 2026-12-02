@@ -24,7 +24,7 @@ Todo projeto de micro ou minigeração solar precisa de uma **planta unifilar ou
 
 - ~**80 h/mês por funcionário** liberadas (os engenheiros gastavam ~80% do tempo em plantas); a diretoria realocou essas horas para outras atividades.
 - Erros de dimensionamento, de leitura de datasheet e de dados incompletos no memorial que passavam para a engenharia: **eliminados**.
-- 38 projetos de larga escala aprovados na versão final em ~1 semana no ar (~100 clientes contando testes e versões anteriores). Todos os engenheiros usam.
+- 38 projetos acima de 70 kWp aprovados na versão final em ~1 semana no ar (~100 clientes contando testes e versões anteriores). Todos os engenheiros usam.
 
 Onde vão os ~60 s (execução típica): revisão técnica por LLM **25 s** · preenchimento do DXF **7,9 s** · interpretação do pedido (Haiku) **3,7 s** · dimensionamento **0,09 s** · o restante é I/O com SharePoint e Planner.
 
