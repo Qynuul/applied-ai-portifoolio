@@ -1,0 +1,13 @@
+{
+  "name": "agente-documental-ia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "eval": "node evals/run-eval.mjs",
+    "eval:replay": "node evals/run-eval.mjs --replay evals/golden/replay-sample.jsonl"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.0.0"
+  }
+}
