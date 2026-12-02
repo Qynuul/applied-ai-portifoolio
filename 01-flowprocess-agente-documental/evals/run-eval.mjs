@@ -130,7 +130,7 @@ if (args.includes('--routing')) {
 } else {
   const iReplay = args.indexOf('--replay');
   const replay = iReplay >= 0;
-  const arquivo = replay ? args[iReplay + 1] : path.join(DIR, 'golden', 'extraction.jsonl');
+  const arquivo = replay ? args[iReplay + 1] : (process.env.GOLDEN || path.join(DIR, 'golden', 'extraction.jsonl'));
   const r = await evalExtracao(readJsonl(arquivo), replay);
   resultado.extracao = r;
   if (r.field_accuracy < THRESHOLDS.field_accuracy) falhas.push('field_accuracy');

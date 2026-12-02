@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  node:
+    name: Testes JS + evals offline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: FlowProcess · testes unitários
+        working-directory: 01-flowprocess-agente-documental
+        run: node --test tests/*.test.js
+
+      - name: FlowProcess · eval de roteamento (gate 100%)
+        working-directory: 01-flowprocess-agente-documental
+        run: node evals/run-eval.mjs --routing
+
+      - name: FlowProcess · o gate precisa REPROVAR a amostra com alucinação plantada
+        working-directory: 01-flowprocess-agente-documental
+        run: |
+          if node evals/run-eval.mjs --replay evals/golden/replay-sample.jsonl; then
+            echo "::error::o gate aprovou uma amostra com alucinação"; exit 1
+          fi
+          echo "gate reprovou como esperado"
+
+      - name: FlowSolar · dimensionamento, validação de datasheet, revisor
+        working-directory: 03-flowsolar-planta-fv
+        run: node --test tests/*.test.js
+
+      - name: ZipZop · regras de envio e guardião
+        working-directory: 04-zipzop-whatsapp
+        run: node --test tests/*.test.js
+
+  python:
+    name: Testes Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest ezdxf==1.4.*
+      - name: FlowCraft · runner, verificação humana, coordenadas
+        run: python -m pytest -q 02-flowcraft-rpa-portais/tests
+      - name: FlowSolar · preenchimento do DXF
+        run: python -m pytest -q 03-flowsolar-planta-fv/tests

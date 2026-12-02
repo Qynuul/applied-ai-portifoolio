@@ -1,4 +1,4 @@
-# Case Study: agente documental com LLM para homologação de usinas solares
+# FlowProcess: agente documental com LLM para homologação de usinas solares
 
 > **Papel:** Applied AI Engineer (concepção, arquitetura, implementação, operação)
 > **Stack:** n8n (orquestração) · Claude Sonnet 5.5 via Messages API (visão + PDF) · Microsoft Graph (Planner + OneDrive) · Slack · JavaScript
@@ -106,9 +106,9 @@ O harness está em [`evals/run-eval.mjs`](evals/run-eval.mjs) e tem três modos:
 |---|---|---|---|
 | Decisão (offline) | `npm run eval -- --routing` | US$ 0 | Casos-limite do roteamento. Gate = 100% |
 | Replay | `npm run eval:replay` | US$ 0 | Reavalia respostas gravadas após mudar parser, regras ou normalização |
-| Extração ao vivo | `npm run eval` | ~US$ 0,01/doc | Golden set rotulado à mão. Roda a cada mudança de prompt ou modelo |
+| Extração ao vivo | `npm run eval` | ~US$ 0,01/doc | Golden set rotulado à mão (documentos reais, **não publicáveis**: formato em `extraction.example.jsonl`) |
 
-**Métricas e limiares (gate de CI; exit 1 se violar):**
+**Métricas e limiares (exit 1 se violar; os modos offline rodam no [CI](../.github/workflows/ci.yml) a cada push):**
 
 | Métrica | Definição | Limiar |
 |---|---|---|
@@ -121,10 +121,15 @@ O harness está em [`evals/run-eval.mjs`](evals/run-eval.mjs) e tem três modos:
 
 A métrica principal é a **taxa de alucinação, não a acurácia**. Omitir custa um clique do analista; inventar um CPF custa uma reprovação na distribuidora. O sistema foi desenhado para trocar omissão por segurança.
 
-**Estado atual (honesto):**
-- O eval de decisão roda com 12 casos sintéticos e passa 100%.
-- O replay roda com uma amostra **sintética** que contém de propósito 1 alucinação, 1 omissão e 1 JSON truncado, para mostrar o gate reprovando.
-- O golden set de extração com documentos reais anonimizados ainda está sendo rotulado. A validação de go-live foi feita em **modo teste (shadow)** com conferência humana do resultado de cada tarefa. Os números de acurácia serão publicados aqui quando o golden set estiver completo.
+**O que é medido hoje, sem maquiagem:**
+
+| Eval | Dados | Status |
+|---|---|---|
+| Decisão (roteamento) | 12 casos-limite **sintéticos** | 100%, roda no CI |
+| Replay | 5 respostas **sintéticas** com 1 alucinação, 1 omissão e 1 JSON truncado plantados | O CI verifica que o gate **reprova** essa amostra (teste do próprio gate) |
+| Extração ao vivo | Documentos reais de clientes | **Sem número publicado.** Os documentos não podem sair da empresa, e o golden set rotulado ainda não foi montado. O go-live foi validado em **modo teste (shadow)**, com conferência humana do resultado de cada tarefa antes de liberar a gravação |
+
+O harness está pronto para receber o golden set. Até ele existir, não publico acurácia de extração.
 
 ## 7. Dimensionamento e números de produção
 
@@ -163,10 +168,18 @@ Medido nas execuções de produção de 01/12/2026 (amostra pequena; a retençã
 
 ## 9. Resultados
 
+**Impacto no negócio** (estimativas internas, medidas na operação; não verificáveis externamente):
+
+| | Antes | Depois |
+|---|---|---|
+| Análise documental de 5 clientes | ~30 min | **~2 min** |
+| Projetos com erro que chegava à engenharia | ~2 em cada 10 (≈20%) | **0%** |
+| Erros de digitação | recorrentes | **−100%** |
+| Escala | n/a | ~120 clientes processados (≈20 de teste); ~12 funcionários na operação, 6 recebem os avisos no Slack |
+
 - Triagem documental 100% automatizada nas tarefas dentro do escopo. O analista passa a atuar só nas pendências que o agente aponta, com o arquivo-fonte de cada uma.
-- Integração ponta a ponta com o robô RPA ([case 02](../02-robo-portais-rpa/)): se falta TRT, o agente aciona a emissão automaticamente e recebe o resultado por webhook.
+- Integração ponta a ponta com o robô RPA ([FlowCraft](../02-flowcraft-rpa-portais/)): se falta TRT, o agente aciona a emissão automaticamente e recebe o resultado por webhook.
 - Trilha de auditoria por tarefa: o que mudou, de qual arquivo e por qual regra.
-- *(preencher com dados do time: horas/semana economizadas, redução de reprovações na distribuidora, tempo médio de triagem antes e depois)*
 
 ## 10. O que eu faria diferente
 
@@ -182,7 +195,7 @@ Medido nas execuções de produção de 01/12/2026 (amostra pequena; a retençã
 src/rules-engine.js     motor de regras (sanitizado), sem I/O
 src/parse-llm.js        parser tolerante + degradação controlada
 tests/                  23 testes unitários (node --test)
-evals/run-eval.mjs      harness: extração ao vivo, replay, roteamento; gate de CI
+evals/run-eval.mjs      harness: extração ao vivo, replay, roteamento; exit 1 = gate
 evals/prompt.mjs        prompt e esquemas versionados
-evals/golden/           casos sintéticos (routing, replay) e formato do golden set
+evals/golden/           casos sintéticos (routing, replay) e formato do golden set (example)
 ```
